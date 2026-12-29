@@ -26,7 +26,7 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
 import requests
 import os
 import sys
-import math
+
 base_path = tmp_global_obj["basepath"]
 cur_path = base_path + 'modules' + os.sep + 'labsmobile' + os.sep + 'libs' + os.sep
 sys.path.append(cur_path)
@@ -45,7 +45,7 @@ DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
 
 
 def to_seconds(value, default):
-    
+    import math
     if value in (None, ""):
         return default
     
@@ -60,14 +60,15 @@ def to_seconds(value, default):
 
 
 def request(method, url, timeout, **kwargs):
+    import requests
     try:
         return requests.request(method, url, timeout=timeout, **kwargs)
     except requests.exceptions.ConnectTimeout:
         raise Exception(f"Could not connect to labsmobile within {timeout[0]:g} seconds.")
     except requests.exceptions.ReadTimeout:
         raise Exception(f"labsmobile did not respond within {timeout[1]:g} seconds.")
-    except requests.exceptions.ConnectionError:
-        raise Exception(f"Connection error with labsmobile: from None")
+    except requests.exceptions.ConnectionError as e :
+        raise Exception(f"Connection error with labsmobile: {e}") from e
     
     
 module = GetParams("module")
